@@ -2,8 +2,8 @@
 
 Matricule : 22074  
 Date : 5 décembre 2026  
-Dépôt GitHub : https://github.com/mounamahfd/TP_SIG_D3  
-Site déployé (bonus E) : *(non fait)*
+Dépôt GitHub : <https://github.com/mounamahfd/TP_SIG_D3>  
+Site déployé (bonus E) : <https://mounamahfd.github.io/TP_SIG_D3/>
 
 ## Captures
 
@@ -464,4 +464,10 @@ Un an d'écart ne peut pas expliquer +12,7 % : la projection 2022 sous-estimait 
 
 ![Bonus D3 : internet chez les femmes, région fusionnée](captures/bonus_d3.png)
 
-**Bonus E** : non fait. Il faut le compte GitHub de l'étudiant.
+**Bonus E : site déployé (fait).** Le dépôt est publié avec GitHub Pages (branche `master`, dossier racine), sans étape de construction : les pages chargent D3 et les données depuis le dépôt, par des chemins relatifs. Toutes les pages ont été ouvertes en ligne et se chargent sans erreur :
+
+- accueil : <https://mounamahfd.github.io/TP_SIG_D3/>
+- partie 1 (carte) : <https://mounamahfd.github.io/TP_SIG_D3/starter/partie1.html>
+- partie 2 (récit interactif) : <https://mounamahfd.github.io/TP_SIG_D3/starter/partie2.html>
+- bonus A, B, D : <https://mounamahfd.github.io/TP_SIG_D3/starter/bonus.html>
+- bonus C (récit guidé) : <https://mounamahfd.github.io/TP_SIG_D3/starter/recit_guide.html>
