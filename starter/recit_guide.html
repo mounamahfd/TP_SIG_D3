@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Bonus C : récit guidé</title>
+<style>
+  :root { --texte: #1d2433; --doux: #4a5263; --trait: #d9dce3; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.55 system-ui, "Segoe UI", sans-serif; margin: 0; color: var(--texte); background: #fff; }
+  header { max-width: 1100px; margin: 0 auto; padding: 16px 16px 0; }
+  h1 { font-size: 1.55rem; line-height: 1.25; margin: 6px 0; }
+  .sous { color: var(--doux); font-size: 14.5px; margin: 0 0 8px; max-width: 75ch; }
+  #etat { background: #eef6f0; border: 1px solid #24563a; color: #24563a; padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+  #erreur { display: none; background: #fff4ed; border: 2px solid #9a3412; padding: 12px; border-radius: 6px; }
+  .scrolly { max-width: 1100px; margin: 0 auto; padding: 0 16px; display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); gap: 28px; }
+  .etapes { padding: 30vh 0 40vh; }
+  .etape { min-height: 75vh; display: flex; align-items: center; }
+  .etape .carte-texte { background: #fff; border: 1px solid var(--trait); border-left: 4px solid #9aa0ab; border-radius: 6px; padding: 14px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.05); transition: border-color .3s, opacity .3s; opacity: .45; }
+  .etape.active .carte-texte { border-left-color: #1d2433; opacity: 1; }
+  .etape h2 { font-size: 1.1rem; margin: 0 0 6px; }
+  .etape p { margin: 0 0 6px; }
+  .vue { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 10px 0 60px; }
+  #titre-vue { font-weight: 700; margin: 0; }
+  #sous-vue { color: var(--doux); font-size: 13.5px; margin: 0 0 4px; }
+  #svg-carte, #svg-barres { display: block; width: 100%; }
+  #svg-carte { height: 42vh; }
+  #svg-barres { height: 40vh; }
+  .wilaya { stroke: #fff; stroke-width: .8; }
+  .estompe { opacity: .25; }
+  .commandes { display: none; gap: 6px; flex-wrap: wrap; font-size: 14px; margin: 4px 0; }
+  .commandes.visible { display: flex; }
+  .commandes button, nav button { font: inherit; font-size: 14px; padding: 4px 11px; border: 1px solid #9aa0ab; background: #fff; border-radius: 999px; cursor: pointer; }
+  .commandes button[aria-pressed="true"] { background: #1d2433; color: #fff; }
+  nav { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); background: #fff; border: 1px solid var(--trait); border-radius: 999px; padding: 4px 8px; display: flex; gap: 8px; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.12); z-index: 20; font-size: 14px; white-space: nowrap; }
+  #infobulle { position: absolute; pointer-events: none; opacity: 0; background: #fff; border: 1px solid #9aa0ab; padding: 6px 8px; border-radius: 5px; font-size: 13.5px; z-index: 30; }
+  footer { max-width: 1100px; margin: 0 auto; padding: 0 16px 80px; font-size: 12.5px; color: #5b6272; }
+  @media (max-width: 820px) {
+    .scrolly { grid-template-columns: minmax(0, 1fr); }
+    .vue { order: -1; height: 56vh; padding: 4px 0; background: #fff; z-index: 5; border-bottom: 1px solid var(--trait); }
+    #svg-carte { height: 24vh; } #svg-barres { height: 22vh; }
+    .etapes { padding: 10vh 0 50vh; }
+    .etape { min-height: 70vh; align-items: flex-start; }
+    nav .long { display: none; }
+    .etapes { padding-bottom: 60vh; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <p><a href="bonus.html">← Bonus A, B, D</a> · <a href="partie2.html">Récit principal</a></p>
+    <h1>Moins de chômeurs ne veut pas dire plus d'emplois</h1>
+    <p class="sous">Un récit guidé en six étapes à partir du recensement de 2023. Faites défiler, ou utilisez les boutons en bas de l'écran. La dernière étape vous rend la main.</p>
+    <p id="etat" role="status">Chargement…</p>
+    <div id="erreur" role="alert"></div>
+  </header>
+  <div class="scrolly">
+    <div class="etapes" id="etapes"></div>
+    <div class="vue" aria-live="polite">
+      <p id="titre-vue"></p>
+      <p id="sous-vue"></p>
+      <div class="commandes" id="commandes" role="group" aria-label="Explorer">
+        <button data-cle="indicateur" data-val="emploi">Emploi</button>
+        <button data-cle="indicateur" data-val="chomage">Chômage</button>
+        <button data-cle="mesure" data-val="taux">Taux</button>
+        <button data-cle="mesure" data-val="effectifs">Effectifs</button>
+      </div>
+      <svg id="svg-carte" viewBox="0 0 560 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Carte des wilayas"></svg>
+      <svg id="svg-barres" viewBox="0 0 560 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Classement des wilayas"></svg>
+    </div>
+  </div>
+  <footer id="source"></footer>
+  <nav aria-label="Navigation du récit">
+    <button id="prec" aria-label="Étape précédente">◀<span class="long"> Précédent</span></button>
+    <span id="compteur">1 / 6</span>
+    <button id="suiv" aria-label="Étape suivante"><span class="long">Suivant </span>▶</button>
+  </nav>
+  <div id="infobulle" role="tooltip"></div>
+  <script>
+    if (location.protocol === "file:") {
+      const e = document.getElementById("etat");
+      e.style.cssText = "background:#fff4ed;border-color:#9a3412;color:#9a3412";
+      e.innerHTML = "<b>Ouvrez cette page avec un serveur local</b> (python -m http.server 8000 à la racine du TP).";
+    }
+  </script>
+  <script src="../lib/d3.v7.9.0.min.js"></script>
+  <script src="../lib/jenks.js"></script>
+  <script src="../lib/geo_utils.js"></script>
+  <script type="module" src="recit_guide.js"></script>
+</body>
+</html>
