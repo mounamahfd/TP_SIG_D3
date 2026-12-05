@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Bonus : cartographie avancée, vues liées, qualité des données</title>
+<style>
+  :root { --texte: #1d2433; --doux: #4a5263; --trait: #d9dce3; }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.55 system-ui, "Segoe UI", sans-serif; margin: 0 auto; max-width: 1100px; padding: 16px; color: var(--texte); background: #fff; }
+  #etat { background: #eef6f0; border: 1px solid #24563a; color: #24563a; padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+  #erreur { display: none; background: #fff4ed; border: 2px solid #9a3412; padding: 12px; border-radius: 6px; }
+  h1 { font-size: 1.55rem; line-height: 1.25; margin: 6px 0 4px; }
+  h2 { font-size: 1.25rem; margin: 36px 0 2px; padding-top: 10px; border-top: 2px solid var(--trait); }
+  h3 { font-size: 1.05rem; margin: 18px 0 2px; }
+  .sous { color: var(--doux); font-size: 14px; margin: 0 0 6px; }
+  p { max-width: 78ch; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .defile { overflow-x: auto; }
+  .defile svg { min-width: 640px; }
+  .grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 24px; align-items: start; }
+  .grille .defile svg { min-width: 0; }
+  @media (max-width: 820px) { .grille { grid-template-columns: minmax(0, 1fr); } .grille .defile svg { min-width: 560px; } }
+  .wilaya { stroke: #fff; stroke-width: .8; cursor: pointer; }
+  .wilaya.survol { stroke: var(--texte); stroke-width: 2.2; }
+  .estompe { opacity: .22; }
+  .note { background: #f5f6f8; border-left: 3px solid #9aa0ab; padding: 8px 12px; font-size: 14.5px; max-width: none; }
+  .source { font-size: 12.5px; color: #5b6272; margin: 4px 0 0; }
+  button { font: inherit; font-size: 14px; padding: 4px 11px; border: 1px solid #9aa0ab; background: #fff; border-radius: 999px; cursor: pointer; }
+  table.chiffres { border-collapse: collapse; font-size: 13.5px; margin: 6px 0; }
+  table.chiffres th, table.chiffres td { border-bottom: 1px solid var(--trait); padding: 2px 12px 2px 0; text-align: left; }
+  table.chiffres .n { text-align: right; font-variant-numeric: tabular-nums; }
+  #infobulle { position: absolute; pointer-events: none; opacity: 0; background: #fff; border: 1px solid #9aa0ab; padding: 6px 8px; border-radius: 5px; font-size: 13.5px; line-height: 1.4; max-width: 260px; box-shadow: 0 2px 8px rgba(0,0,0,.12); z-index: 10; }
+  .brush .selection { fill: #1d2433; fill-opacity: .06; stroke: #1d2433; stroke-dasharray: 4 3; }
+</style>
+</head>
+<body>
+  <p><a href="partie2.html">← Récit principal (partie 2)</a> · <a href="recit_guide.html">Récit guidé (bonus C) →</a></p>
+  <h1>Bonus&nbsp;: cartographie avancée, vues liées et qualité des données</h1>
+  <p class="sous">Recensement RGPH 2023 (sauf mention contraire). Toutes les valeurs viennent des fichiers de <code>data/</code>.</p>
+  <p id="etat" role="status">Chargement…</p>
+  <div id="erreur" role="alert"></div>
+
+  <h2>Bonus A · Cartographie avancée</h2>
+  <h3 id="a2-titre">A2. Carte bivariée&nbsp;: chômage × activité</h3>
+  <p class="sous" id="a2-sous"></p>
+  <div class="defile"><div id="a2"></div></div>
+  <p id="a2-texte"></p>
+
+  <h3 id="a3-titre">A3. Cartogramme de Dorling&nbsp;: un cercle par wilaya, aire = population de 14-64 ans</h3>
+  <p class="sous">Couleur&nbsp;: taux d'occupation (mêmes classes que la carte de la partie 1). Les cercles partent du centre de leur wilaya, puis sont écartés pour ne pas se chevaucher (d3.forceSimulation, d3.forceCollide).</p>
+  <div class="grille">
+    <div id="a3"></div>
+    <div id="a3-texte"></div>
+  </div>
+
+  <h2>Bonus B · Trois vues liées et brossage</h2>
+  <p class="sous">Survolez un point, une wilaya ou une ligne. Tracez un rectangle dans le nuage (brossage)&nbsp;: les wilayas choisies restent visibles sur la carte et dans les petits multiples.</p>
+  <p><button id="b-exemple">Exemple&nbsp;: niveau université ≥ 3&nbsp;%</button> <button id="b-effacer">Effacer la sélection</button></p>
+  <div class="grille">
+    <div class="defile"><div id="b-nuage"></div></div>
+    <div id="b-carte"></div>
+  </div>
+  <p id="b-texte" class="note"></p>
+  <h3>B3. Petits multiples femmes / hommes (mêmes échelles, même sélection)</h3>
+  <p class="sous" id="b3-sous"></p>
+  <div class="defile"><div id="b3"></div></div>
+  <p id="b3-texte"></p>
+
+  <h2>Bonus D · Qualité des données</h2>
+  <h3>D1. Les 67 établissements OpenStreetMap hors de toute wilaya</h3>
+  <div class="grille">
+    <div id="d1"></div>
+    <div id="d1-zoom"></div>
+  </div>
+  <p id="d1-texte"></p>
+
+  <h3>D3. L'usage d'internet (EDS), sans donner à une wilaya une valeur qui n'est pas la sienne</h3>
+  <p class="sous">Femmes de 15 à 49 ans ayant utilisé internet au cours des 12 derniers mois, en %, par région d'enquête. EDS 2019-2021&nbsp;: estimations par sondage, marge d'erreur non fournie.</p>
+  <div class="grille">
+    <div id="d3"></div>
+    <div id="d3-tableau"></div>
+  </div>
+  <p id="d3-texte"></p>
+
+  <p class="source" id="source"></p>
+  <div id="infobulle" role="tooltip"></div>
+
+  <script>
+    if (location.protocol === "file:") {
+      const e = document.getElementById("etat");
+      e.style.cssText = "background:#fff4ed;border-color:#9a3412;color:#9a3412";
+      e.innerHTML = "<b>Ouvrez cette page avec un serveur local</b> (python -m http.server 8000 à la racine du TP).";
+    }
+  </script>
+  <script src="../lib/d3.v7.9.0.min.js"></script>
+  <script src="../lib/jenks.js"></script>
+  <script src="../lib/geo_utils.js"></script>
+  <script type="module" src="bonus.js"></script>
+</body>
+</html>
