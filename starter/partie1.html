@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Partie 1 : Ma carte des opportunités</title>
+<style>
+  body { font: 16px/1.5 system-ui, "Segoe UI", sans-serif; margin: 0 auto; max-width: 1000px; padding: 16px; color: #1d2433; background: #fff; }
+  #etat { background: #eef6f0; border: 1px solid #24563a; color: #24563a; padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+  #erreur { display: none; background: #fff4ed; border: 2px solid #9a3412; padding: 12px; border-radius: 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  h1 { font-size: 1.55rem; line-height: 1.25; margin: 8px 0 6px; }
+  #sous-titre { margin: 0 0 10px; color: #4a5263; }
+  .bascule { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; margin: 6px 0; }
+  .bascule button { font: inherit; padding: 4px 10px; border: 1px solid #9aa0ab; background: #fff; border-radius: 999px; cursor: pointer; }
+  .bascule button[aria-pressed="true"] { background: #1d2433; color: #fff; border-color: #1d2433; }
+  #source { font-size: 13px; color: #5b6272; margin-top: 4px; }
+  .wilaya { stroke: #fff; stroke-width: 0.8; }
+  .etiquette { font-size: 12px; paint-order: stroke; stroke-linejoin: round; pointer-events: none; }
+  .etiquette .val { font-weight: 700; }
+  details { margin-top: 18px; font-size: 14px; }
+  details table { border-collapse: collapse; margin: 6px 0 14px; }
+  details th, details td { border-bottom: 1px solid #e3e5ea; padding: 2px 10px 2px 0; text-align: right; }
+  details th:first-child, details td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+  <h1 id="titre">Titre à écrire</h1>
+  <p id="sous-titre">Sous-titre à écrire</p>
+  <p id="etat" role="status">Chargement du kit…</p>
+  <div id="erreur" role="alert"></div>
+  <div class="bascule" role="group" aria-label="Méthode de classification">
+    <span>Classification&nbsp;:</span>
+    <button data-methode="seuils">Seuils ronds (= Jenks)</button>
+    <button data-methode="quantiles">Quantiles</button>
+    <button data-methode="egaux">Intervalles égaux</button>
+  </div>
+  <div id="carte"></div>
+  <div id="legende"></div>
+  <p id="source"></p>
+  <details id="controles">
+    <summary>Contrôles et tableaux de travail (tâches 1.2 à 1.5)</summary>
+  </details>
+
+  <script>
+    // Ouverte par un double-clic (file://), la page ne peut pas lire data/ : on le dit tout de suite.
+    if (location.protocol === "file:") {
+      const e = document.getElementById("etat");
+      e.style.cssText = "background:#fff4ed;border-color:#9a3412;color:#9a3412";
+      e.innerHTML = "<b>Ouvrez cette page avec un serveur local</b> (Live Server, ou <code>python -m http.server 8000</code> à la racine du TP), puis http://localhost:8000/starter/partie" + location.pathname.slice(-6, -5) + ".html. En double-cliquant, le navigateur bloque la lecture des données.";
+    }
+  </script>
+  <!-- Bibliothèques fournies (copies locales : le TP marche sans internet). -->
+  <script src="../lib/d3.v7.9.0.min.js"></script>
+  <script src="../lib/jenks.js"></script>
+  <script src="../lib/geo_utils.js"></script>
+  <!-- Votre code. type="module" permet d'écrire await au premier niveau. -->
+  <script type="module" src="partie1.js"></script>
+</body>
+</html>
